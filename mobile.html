@@ -28,7 +28,7 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-                <button type="button" onclick="fetchExistingProducts(true)" title="نوى كرنا لیستا مه‌وادان ژ كۆمپیوته‌رى" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-400 border border-slate-700">
+                <button type="button" onclick="fetchExistingProducts(true)" title="نوى كرنا لیستا مه‌وادان ژ Supabase" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-400 border border-slate-700">
                     <i class="fa-solid fa-rotate"></i>
                 </button>
                 <button type="button" onclick="toggleConfigDrawer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 flex items-center gap-1.5">
@@ -46,12 +46,12 @@
         <div id="config-drawer" class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
                 <h2 class="text-xs font-black text-indigo-300 flex items-center gap-2">
-                    <i class="fa-solid fa-cloud"></i>
-                    <span>لینکێ Firebase بۆ گرێدانا كۆمپیوته‌رى</span>
+                    <i class="fa-solid fa-database"></i>
+                    <span>گرێدانا Supabase بۆ مه‌خزه‌نێ (tbl_items)</span>
                 </h2>
                 <span id="cfg-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">پێدڤیه‌ بهێته‌ دانان</span>
             </div>
-            <input type="url" id="mobile-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com"
+            <input type="url" id="mobile-firebase-url" placeholder="https://aslbujzochwnelafdgvw.supabase.co"
                 class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white text-left outline-none focus:border-emerald-500" dir="ltr">
             <button type="button" onclick="saveMobileFirebaseUrl()"
                 class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition">
@@ -220,7 +220,7 @@
             <button type="submit" id="submit-mobile-btn"
                 class="w-full py-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-600/20 transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-paper-plane"></i>
-                <span id="submit-mobile-btn-text">هنارتن بۆ كۆمپیوته‌رى و مه‌خزه‌نێ</span>
+                <span id="submit-mobile-btn-text">هنارتن بۆ Supabase و مه‌خزه‌نێ</span>
             </button>
         </form>
 
@@ -240,11 +240,14 @@
     </footer>
 
     <script>
-        const URL_STORAGE_KEY = 'neber_firebase_db_url';
+        const URL_STORAGE_KEY = 'neber_supabase_url';
+        const DEFAULT_SUPABASE_URL = 'https://aslbujzochwnelafdgvw.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_pLjaKyUCZIGm-BC8xuNMIA_DbIFV7GV';
+
         let html5QrCode = null;
         let isCameraRunning = false;
         let currentCameraMode = 'entry';
-        let formSubmissionMode = 'add'; // 'add' or 'edit'
+        let formSubmissionMode = 'add';
         let editingOriginalBarcode = null;
         let cachedProducts = [];
         let recentSent = [];
@@ -300,9 +303,18 @@
         }
 
         function getBaseUrl() {
-            let u = (localStorage.getItem(URL_STORAGE_KEY) || '').trim();
+            let u = (localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_SUPABASE_URL).trim();
             if (u.endsWith('/')) u = u.slice(0, -1);
             return u;
+        }
+
+        function getSupabaseHeaders(extra = {}) {
+            return {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json',
+                ...extra
+            };
         }
 
         function toggleConfigDrawer() {
@@ -310,12 +322,12 @@
         }
 
         async function saveMobileFirebaseUrl() {
-            const val = (document.getElementById('mobile-firebase-url').value || '').trim();
+            const val = (document.getElementById('mobile-firebase-url').value || DEFAULT_SUPABASE_URL).trim();
             if (!val.startsWith('https://')) {
-                showMobileToast('لینکێ Firebase دڤێت ب https:// ده‌ستپێبكه‌ت!', 'error');
+                showMobileToast('لینکێ Supabase دڤێت ب https:// ده‌ستپێبكه‌ت!', 'error');
                 return;
             }
-            localStorage.setItem(URL_STORAGE_KEY, val);
+            localStorage.setItem(URL_STORAGE_KEY, val.replace(/\/+$/, ''));
             updateConnectionState();
             await fetchExistingProducts(true);
             document.getElementById('config-drawer').classList.add('hidden');
@@ -326,11 +338,11 @@
             const inp = document.getElementById('mobile-firebase-url');
             const badge = document.getElementById('cfg-badge');
             const statusText = document.getElementById('connection-status-text');
+            if (inp) inp.value = u;
             if (u) {
-                inp.value = u;
-                badge.textContent = 'گرێدایه‌ ✅';
+                badge.textContent = 'گرێدایه‌ ب Supabase ✅';
                 badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-                statusText.textContent = 'گرێدایه‌ ب كۆمپیوته‌رى ڤه‌ ●';
+                statusText.textContent = 'گرێدایه‌ ب Supabase ڤه‌ ●';
                 document.getElementById('config-drawer').classList.add('hidden');
             }
         }
@@ -383,21 +395,85 @@
             return select.value;
         }
 
+        async function ensureSupabaseCategoryId(baseUrl, categoryName) {
+            const cleanCat = String(categoryName || 'خوارن و پێداویستى').trim();
+            try {
+                const catRes = await fetch(`${baseUrl}/rest/v1/tbl_categories?select=*`, {
+                    method: 'GET',
+                    headers: getSupabaseHeaders()
+                });
+                if (catRes.ok) {
+                    const cats = await catRes.json();
+                    if (Array.isArray(cats)) {
+                        const match = cats.find(c => String(c.categories_name || '').trim() === cleanCat);
+                        if (match && match.categories_id != null) return match.categories_id;
+                        if (cats.length > 0 && !cleanCat && cats[0].categories_id != null) return cats[0].categories_id;
+                    }
+                }
+                const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19);
+                const insRes = await fetch(`${baseUrl}/rest/v1/tbl_categories`, {
+                    method: 'POST',
+                    headers: getSupabaseHeaders({ 'Prefer': 'return=representation' }),
+                    body: JSON.stringify({ categories_name: cleanCat, categories_createdate: nowStr })
+                });
+                if (insRes.ok) {
+                    const inserted = await insRes.json();
+                    if (Array.isArray(inserted) && inserted[0]?.categories_id != null) return inserted[0].categories_id;
+                }
+            } catch (e) {
+                console.warn('Category lookup/create fallback:', e);
+            }
+            return 1;
+        }
+
         async function fetchExistingProducts(notify = false) {
             const u = getBaseUrl();
             if (!u) return;
             try {
-                const res = await fetch(`${u}/neber_market/products.json`);
-                const data = await res.json();
-                if (Array.isArray(data)) cachedProducts = data;
-                else if (data && typeof data === 'object') cachedProducts = Object.values(data);
+                const catMap = {};
+                const catRes = await fetch(`${u}/rest/v1/tbl_categories?select=*`, {
+                    method: 'GET',
+                    headers: getSupabaseHeaders()
+                });
+                if (catRes.ok) {
+                    const catRows = await catRes.json();
+                    if (Array.isArray(catRows)) {
+                        catRows.forEach(c => {
+                            if (c.categories_id != null && c.categories_name) {
+                                catMap[c.categories_id] = String(c.categories_name).trim();
+                            }
+                        });
+                    }
+                }
+
+                const res = await fetch(`${u}/rest/v1/tbl_items?select=*`, {
+                    method: 'GET',
+                    headers: getSupabaseHeaders()
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                    cachedProducts = rows.map((r, idx) => ({
+                        id: r.item_id ?? r.id ?? ('sb_' + idx),
+                        barcode: String(r.item_barcode ?? r.barcode ?? '').trim(),
+                        name: String(r.item_name ?? r.name ?? '').trim(),
+                        category: String(catMap[r.item_category_id] ?? r.category ?? 'خوارن و پێداویستى').trim(),
+                        unit: String(r.selected_unit ?? r.unit ?? 'pcs 1').trim(),
+                        costPrice: Number(r.item_cost_price ?? r.item_buying_price ?? r.costPrice ?? 0),
+                        sellPrice: Number(r.item_selling_price ?? r.sellPrice ?? 0),
+                        wholesalePrice: Number(r.item_wholesale_price ?? r.wholesalePrice ?? 0),
+                        stock: Math.max(0, Number(r.item_count ?? r.stock ?? 0)),
+                        mfgDate: (r.item_production_date ?? r.mfgDate) ? String(r.item_production_date ?? r.mfgDate).slice(0, 10) : '',
+                        expDate: (r.item_expiry_date ?? r.expDate) ? String(r.item_expiry_date ?? r.expDate).slice(0, 10) : ''
+                    }));
+                }
                 rebuildCategorySelect();
                 if (notify) {
-                    showMobileToast(`لیستا مه‌واد و پۆلان ژ كۆمپیوته‌رى هاته‌ نوى كرن (${cachedProducts.length} مه‌واد)`);
+                    showMobileToast(`لیستا مه‌واد و پۆلان ژ Supabase هاته‌ نوى كرن (${cachedProducts.length} مه‌واد)`);
                 }
             } catch (e) {
                 console.error(e);
-                if (notify) showMobileToast('نه‌شیا داتایان ژ كۆمپیوته‌رى وه‌ربگریت!', 'error');
+                if (notify) showMobileToast('نه‌شیا داتایان ژ Supabase وه‌ربگریت!', 'error');
             }
         }
 
@@ -445,7 +521,7 @@
 
             const submitBtn = document.getElementById('submit-mobile-btn');
             submitBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/20 transition flex items-center justify-center gap-2';
-            document.getElementById('submit-mobile-btn-text').textContent = 'خه‌زنكرنا تعدیلێ و هنارتن بۆ كۆمپیوته‌رى';
+            document.getElementById('submit-mobile-btn-text').textContent = 'خه‌زنكرنا تعدیلێ و هنارتن بۆ Supabase';
 
             document.getElementById('mobile-entry-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
             showMobileToast(`دۆخێ تعدیلێ بۆ (${found.name}) ڤه‌بوو`);
@@ -477,7 +553,7 @@
 
             const submitBtn = document.getElementById('submit-mobile-btn');
             submitBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-600/20 transition flex items-center justify-center gap-2';
-            document.getElementById('submit-mobile-btn-text').textContent = 'هنارتن بۆ كۆمپیوته‌رى و مه‌خزه‌نێ';
+            document.getElementById('submit-mobile-btn-text').textContent = 'هنارتن بۆ Supabase و مه‌خزه‌نێ';
         }
 
         function showPriceCheckResult(code) {
@@ -705,7 +781,7 @@
             const baseUrl = getBaseUrl();
             if (!baseUrl) {
                 document.getElementById('config-drawer').classList.remove('hidden');
-                showMobileToast('ئێكه‌مجار لینکێ Firebase ل سه‌رێ په‌ڕه‌ى بنڤیسه‌!', 'error');
+                showMobileToast('گرێدانا Supabase ل سه‌رێ په‌ڕه‌ى بپشكنه‌!', 'error');
                 return;
             }
 
@@ -731,28 +807,80 @@
             btn.disabled = true;
 
             try {
-                const res = await fetch(`${baseUrl}/neber_market/mobile_queue.json`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (!res.ok) throw new Error('Network error');
+                const catId = await ensureSupabaseCategoryId(baseUrl, payload.category);
+                const lookupCode = isEdit ? (editingOriginalBarcode || payload.barcode) : payload.barcode;
+                const existingProd = findProductByBarcode(lookupCode);
+                const finalStock = isEdit
+                    ? Math.max(0, Number(payload.stock) || 0)
+                    : (existingProd ? Number(existingProd.stock || 0) + Number(payload.stock || 0) : Number(payload.stock || 0));
+
+                const dbRow = {
+                    item_name: payload.name,
+                    item_barcode: payload.barcode,
+                    item_selling_price: Number(payload.sellPrice) || 0,
+                    item_buying_price: Number(payload.costPrice) || 0,
+                    item_wholesale_price: Number(payload.wholesalePrice) || 0,
+                    item_cost_price: Number(payload.costPrice) || 0,
+                    item_count: finalStock,
+                    item_category_id: catId,
+                    item_production_date: payload.mfgDate || null,
+                    item_expiry_date: payload.expDate || null,
+                    selected_unit: payload.unit || 'pcs 1'
+                };
+
+                let res;
+                if (existingProd && existingProd.id != null && !String(existingProd.id).startsWith('sb_')) {
+                    res = await fetch(`${baseUrl}/rest/v1/tbl_items?item_id=eq.${encodeURIComponent(existingProd.id)}`, {
+                        method: 'PATCH',
+                        headers: getSupabaseHeaders({ 'Prefer': 'return=representation' }),
+                        body: JSON.stringify(dbRow)
+                    });
+                } else if (lookupCode) {
+                    const checkRes = await fetch(`${baseUrl}/rest/v1/tbl_items?item_barcode=eq.${encodeURIComponent(lookupCode)}&select=item_id`, {
+                        method: 'GET',
+                        headers: getSupabaseHeaders()
+                    });
+                    const foundRows = checkRes.ok ? await checkRes.json() : [];
+                    if (Array.isArray(foundRows) && foundRows.length > 0 && foundRows[0].item_id != null) {
+                        res = await fetch(`${baseUrl}/rest/v1/tbl_items?item_id=eq.${encodeURIComponent(foundRows[0].item_id)}`, {
+                            method: 'PATCH',
+                            headers: getSupabaseHeaders({ 'Prefer': 'return=representation' }),
+                            body: JSON.stringify(dbRow)
+                        });
+                    } else {
+                        res = await fetch(`${baseUrl}/rest/v1/tbl_items`, {
+                            method: 'POST',
+                            headers: getSupabaseHeaders({ 'Prefer': 'return=representation' }),
+                            body: JSON.stringify(dbRow)
+                        });
+                    }
+                } else {
+                    res = await fetch(`${baseUrl}/rest/v1/tbl_items`, {
+                        method: 'POST',
+                        headers: getSupabaseHeaders({ 'Prefer': 'return=representation' }),
+                        body: JSON.stringify(dbRow)
+                    });
+                }
+
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const savedRows = await res.json();
+                if (Array.isArray(savedRows) && savedRows[0]?.item_id != null) {
+                    payload.id = savedRows[0].item_id;
+                }
+                payload.stock = finalStock;
 
                 playBeep('success');
                 showMobileToast(
                     isEdit
-                        ? `تعدیلا (${payload.name}) ب سه‌ركه‌فتیانه‌ بۆ كۆمپیوته‌رى هاته‌ هنارتن!`
-                        : `(${payload.name}) ب سه‌ركه‌فتیانه‌ بۆ كۆمپیوته‌رى هاته‌ هنارتن!`
+                        ? `تعدیلا (${payload.name}) ب سه‌ركه‌فتیانه‌ د Supabase دا هاته‌ خه‌زنكرن!`
+                        : `(${payload.name}) ب سه‌ركه‌فتیانه‌ د Supabase دا هاته‌ خه‌زنكرن!`
                 );
 
                 recentSent.unshift(payload);
-                const lookupCode = isEdit ? (editingOriginalBarcode || payload.barcode) : payload.barcode;
                 const existingIdx = cachedProducts.findIndex(p => String(p.barcode).trim() === String(lookupCode).trim());
 
                 if (existingIdx !== -1) {
-                    cachedProducts[existingIdx].stock = isEdit
-                        ? payload.stock
-                        : Number(cachedProducts[existingIdx].stock || 0) + payload.stock;
+                    cachedProducts[existingIdx].stock = finalStock;
                     cachedProducts[existingIdx].barcode = payload.barcode;
                     cachedProducts[existingIdx].sellPrice = payload.sellPrice;
                     cachedProducts[existingIdx].costPrice = payload.costPrice;
@@ -762,6 +890,7 @@
                     cachedProducts[existingIdx].category = payload.category;
                     cachedProducts[existingIdx].mfgDate = payload.mfgDate;
                     cachedProducts[existingIdx].expDate = payload.expDate;
+                    if (payload.id != null) cachedProducts[existingIdx].id = payload.id;
                 } else {
                     cachedProducts.unshift(payload);
                 }
@@ -775,7 +904,7 @@
 
                 cancelEditMode();
             } catch (err) {
-                showMobileToast('هنارتن سه‌رنه‌گرت! ئینته‌رنێت و لینکێ Firebase بپشكنه‌.', 'error');
+                showMobileToast('هنارتن سه‌رنه‌گرت! ئینته‌رنێت و په‌یوەندییا Supabase بپشكنه‌.', 'error');
             } finally {
                 btn.disabled = false;
             }
