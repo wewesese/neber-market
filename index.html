@@ -1498,98 +1498,206 @@
             showToast('راپۆرتا فروتنێ ب فۆرماتێ Excel (CSV) هاته‌ داگرتن!');
         }
 
-        // --- SUPABASE / POSTGRESQL API SYNC ---
-        const POSTGRES_API_KEY = 'neber_postgres_api_url';
-        const DEFAULT_POSTGRES_API = window.location.origin.startsWith('http') ? window.location.origin : '';
-        let postgresSyncTimer = null;
+        // --- DIRECT SUPABASE REST API + OFFLINE SYNC ---
+        const SUPABASE_URL_BASE = "https://aslbujzochwnelafdgvw.supabase.co";
+        const SUPABASE_REST_ENDPOINT = `${SUPABASE_URL_BASE}/rest/v1/tbl_items`;
+        const SUPABASE_CAT_ENDPOINT = `${SUPABASE_URL_BASE}/rest/v1/tbl_categories`;
+        const SUPABASE_ANON_KEY = "sb_publishable_pLjaKyUCZIGm-BC8xuNMIA_DbIFV7GV";
+
+        let supabaseSyncTimer = null;
+        let isSyncingSupabase = false;
+
+        function getSupabaseHeaders(extra = {}) {
+            return {
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+                "Content-Type": "application/json",
+                ...extra
+            };
+        }
 
         function getPostgresBaseUrl() {
-            let url = (localStorage.getItem(POSTGRES_API_KEY) || DEFAULT_POSTGRES_API || '').trim();
-            if (url.endsWith('/')) url = url.slice(0, -1);
-            return url;
+            return SUPABASE_URL_BASE;
         }
 
         function updateFirebaseSyncUI() {
-            const url = getPostgresBaseUrl();
             const input = document.getElementById('firebase-db-url-input');
             const badge = document.getElementById('firebase-sync-badge');
             const topCloud = document.getElementById('topbar-cloud-pill');
             const topText = document.getElementById('topbar-cloud-text');
 
-            if (input && url) input.value = url;
-            if (url && !url.includes('YOUR-NEBER-API')) {
-                if (badge) {
-                    badge.textContent = 'گرێدایه‌ ب Supabase ✅';
-                    badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
-                }
-                if (topText) topText.textContent = 'ئۆنلاین (Supabase) ✅';
-                if (topCloud) topCloud.classList.remove('hidden');
-            } else {
-                if (badge) {
-                    badge.textContent = 'لینکێ API دابنێ';
-                    badge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
-                }
-                if (topCloud) topCloud.classList.add('hidden');
+            if (input && !input.value) input.value = SUPABASE_URL_BASE;
+            if (badge) {
+                badge.textContent = navigator.onLine ? 'گرێدایه‌ ب Supabase ✅' : 'ئۆفلاین (ناڤخۆیی) ⚠️';
+                badge.className = navigator.onLine
+                    ? 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                    : 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
             }
+            if (topText) topText.textContent = navigator.onLine ? 'ئۆنلاین (Supabase) ✅' : 'ئۆفلاین (ناڤخۆیی) ⚠️';
+            if (topCloud) topCloud.classList.remove('hidden');
         }
 
         async function saveFirebaseConfig() {
-            const input = document.getElementById('firebase-db-url-input');
-            const rawUrl = (input.value || '').trim();
-            if (!rawUrl) {
-                localStorage.removeItem(POSTGRES_API_KEY);
-                updateFirebaseSyncUI();
-                showToast('لینکێ API هاته‌ پاككرن.', 'warning');
-                return;
-            }
-            if (!rawUrl.startsWith('https://') && !rawUrl.startsWith('http://')) {
-                showToast('لینکێ API دڤێت ب https:// یان http:// ده‌ستپێبكه‌ت!', 'error');
-                return;
-            }
-            localStorage.setItem(POSTGRES_API_KEY, rawUrl);
             updateFirebaseSyncUI();
             await pushProductsToFirebase();
             await pullFromFirebaseNow(true);
             startFirebasePolling();
         }
 
-        async function pushProductsToFirebase() {
-            const baseUrl = getPostgresBaseUrl();
-            if (!baseUrl || baseUrl.includes('YOUR-NEBER-API')) return;
+        function mapProductToSupabaseRow(p, categoryId = 1) {
+            return {
+                item_name: String(p.name || '').trim(),
+                item_barcode: String(p.barcode || '').trim(),
+                item_selling_price: Number(p.sellPrice) || 0,
+                item_buying_price: Number(p.costPrice) || 0,
+                item_wholesale_price: Number(p.wholesalePrice) || 0,
+                item_cost_price: Number(p.costPrice) || 0,
+                item_count: Math.max(0, Number(p.stock) || 0),
+                item_category_id: Number(categoryId) || 1,
+                item_production_date: p.mfgDate || null,
+                item_expiry_date: p.expDate || null,
+                selected_unit: String(p.unit || 'pcs 1').trim()
+            };
+        }
+
+        function mapSupabaseRowToProduct(row, catMap = {}, idx = 0) {
+            const catId = row.item_category_id;
+            return {
+                id: String(row.item_id ?? row.id ?? ('sb_' + idx)),
+                barcode: String(row.item_barcode ?? row.barcode ?? '').trim(),
+                name: String(row.item_name ?? row.name ?? '').trim(),
+                category: String(catMap[catId] ?? row.category ?? row.category_name ?? 'کەرستەیێن گشتی').trim(),
+                unit: String(row.selected_unit ?? row.unit ?? 'pcs 1').trim(),
+                costPrice: Number(row.item_cost_price ?? row.item_buying_price ?? row.costPrice ?? 0),
+                sellPrice: Number(row.item_selling_price ?? row.sellPrice ?? 0),
+                wholesalePrice: Number(row.item_wholesale_price ?? row.wholesalePrice ?? 0),
+                stock: Math.max(0, Number(row.item_count ?? row.stock ?? 0)),
+                mfgDate: (row.item_production_date ?? row.mfgDate) ? String(row.item_production_date ?? row.mfgDate).slice(0, 10) : '',
+                expDate: (row.item_expiry_date ?? row.expDate) ? String(row.item_expiry_date ?? row.expDate).slice(0, 10) : ''
+            };
+        }
+
+        async function ensureSupabaseCategories() {
+            const catNameToId = {};
             try {
-                await fetch(`${baseUrl}/api/products/sync`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ products: appData.products })
+                const res = await fetch(`${SUPABASE_CAT_ENDPOINT}?select=*`, {
+                    method: 'GET',
+                    headers: getSupabaseHeaders()
                 });
+                if (res.ok) {
+                    const rows = await res.json();
+                    if (Array.isArray(rows)) {
+                        rows.forEach(r => {
+                            const name = String(r.categories_name || '').trim();
+                            if (name && r.categories_id != null) catNameToId[name] = r.categories_id;
+                        });
+                    }
+                }
+                const neededCategories = [...new Set(appData.products.map(p => String(p.category || 'کەرستەیێن گشتی').trim()).filter(Boolean))];
+                const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19);
+                for (const catName of neededCategories) {
+                    if (!catNameToId[catName]) {
+                        const insRes = await fetch(SUPABASE_CAT_ENDPOINT, {
+                            method: 'POST',
+                            headers: getSupabaseHeaders({ "Prefer": "return=representation" }),
+                            body: JSON.stringify({ categories_name: catName, categories_createdate: nowStr })
+                        });
+                        if (insRes.ok) {
+                            const inserted = await insRes.json();
+                            if (Array.isArray(inserted) && inserted[0]?.categories_id != null) {
+                                catNameToId[catName] = inserted[0].categories_id;
+                            }
+                        }
+                    }
+                }
+            } catch (e) {}
+            return catNameToId;
+        }
+
+        async function pushProductsToFirebase() {
+            if (!navigator.onLine || isSyncingSupabase) return;
+            isSyncingSupabase = true;
+            try {
+                const catNameToId = await ensureSupabaseCategories();
+                const res = await fetch(`${SUPABASE_REST_ENDPOINT}?select=*`, {
+                    method: 'GET',
+                    headers: getSupabaseHeaders()
+                });
+                if (!res.ok) return;
+                const existingRows = await res.json();
+                const byBarcode = new Map();
+                if (Array.isArray(existingRows)) {
+                    existingRows.forEach(r => {
+                        const bc = String(r.item_barcode || '').trim();
+                        if (bc) byBarcode.set(bc, r);
+                    });
+                }
+
+                for (const p of appData.products) {
+                    const catName = String(p.category || 'کەرستەیێن گشتی').trim();
+                    const catId = catNameToId[catName] || Object.values(catNameToId)[0] || 1;
+                    const payload = mapProductToSupabaseRow(p, catId);
+                    if (!payload.item_name) continue;
+
+                    if (payload.item_barcode && byBarcode.has(payload.item_barcode)) {
+                        const remoteRow = byBarcode.get(payload.item_barcode);
+                        const pkCol = remoteRow.item_id !== undefined ? 'item_id' : 'id';
+                        const pkVal = remoteRow[pkCol];
+                        await fetch(`${SUPABASE_REST_ENDPOINT}?${pkCol}=eq.${encodeURIComponent(pkVal)}`, {
+                            method: 'PATCH',
+                            headers: getSupabaseHeaders({ "Prefer": "return=minimal" }),
+                            body: JSON.stringify(payload)
+                        });
+                    } else {
+                        await fetch(SUPABASE_REST_ENDPOINT, {
+                            method: 'POST',
+                            headers: getSupabaseHeaders({ "Prefer": "return=minimal" }),
+                            body: JSON.stringify(payload)
+                        });
+                    }
+                }
             } catch (err) {
-                console.error('Supabase Push Error:', err);
+                console.warn('Supabase Push skipped/offline:', err);
+            } finally {
+                isSyncingSupabase = false;
             }
         }
 
         async function pullFromFirebaseNow(manualNotify = false) {
-            const baseUrl = getPostgresBaseUrl();
-            if (!baseUrl || baseUrl.includes('YOUR-NEBER-API')) return;
+            updateFirebaseSyncUI();
+            if (!navigator.onLine) {
+                if (manualNotify) showToast('نها د حالەتی ئۆفلاین دا یە؛ داتایێن ناڤخۆیی د چالاک نە.', 'warning');
+                return;
+            }
             try {
-                const res = await fetch(`${baseUrl}/api/products`, { cache: 'no-store' });
-                if (!res.ok) throw new Error('API response not ok');
-                const remoteProducts = await res.json();
+                const catMap = {};
+                const catRes = await fetch(`${SUPABASE_CAT_ENDPOINT}?select=*`, {
+                    method: 'GET',
+                    headers: getSupabaseHeaders(),
+                    cache: 'no-store'
+                });
+                if (catRes.ok) {
+                    const catRows = await catRes.json();
+                    if (Array.isArray(catRows)) {
+                        catRows.forEach(c => {
+                            if (c.categories_id != null && c.categories_name) {
+                                catMap[c.categories_id] = String(c.categories_name).trim();
+                            }
+                        });
+                    }
+                }
 
-                if (Array.isArray(remoteProducts)) {
+                const res = await fetch(`${SUPABASE_REST_ENDPOINT}?select=*`, {
+                    method: 'GET',
+                    headers: getSupabaseHeaders(),
+                    cache: 'no-store'
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const remoteRows = await res.json();
+
+                if (Array.isArray(remoteRows) && remoteRows.length > 0) {
                     const prevCount = appData.products.length;
-                    appData.products = remoteProducts.map((p, idx) => ({
-                        id: String(p.id || p.item_id || 'pg_' + idx),
-                        barcode: String(p.barcode ?? p.item_barcode ?? '').trim(),
-                        name: String(p.name ?? p.item_name ?? '').trim(),
-                        category: String(p.category ?? p.category_name ?? 'کەرستەیێن گشتی').trim(),
-                        unit: String(p.unit ?? p.selected_unit ?? 'pcs 1').trim(),
-                        costPrice: Number(p.costPrice ?? p.item_cost_price ?? p.buyPrice ?? p.item_buying_price ?? 0),
-                        sellPrice: Number(p.sellPrice ?? p.item_selling_price ?? 0),
-                        wholesalePrice: Number(p.wholesalePrice ?? p.item_wholesale_price ?? 0),
-                        stock: Math.max(0, Number(p.stock ?? p.item_count ?? 0)),
-                        mfgDate: (p.mfgDate ?? p.item_production_date) ? String(p.mfgDate ?? p.item_production_date).slice(0, 10) : '',
-                        expDate: (p.expDate ?? p.item_expiry_date) ? String(p.expDate ?? p.item_expiry_date).slice(0, 10) : ''
-                    }));
+                    appData.products = remoteRows.map((r, i) => mapSupabaseRowToProduct(r, catMap, i));
 
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
                     if (window.desktopDB) window.desktopDB.save(JSON.stringify(appData, null, 2));
@@ -1606,22 +1714,32 @@
                         }
                     }
 
-                    if (manualNotify) showToast(`داتا ل گه‌ل Supabase هاوكێش بوون (${appData.products.length} مه‌واد)!`);
-                    else if (appData.products.length !== prevCount) showToast('لیستا مه‌وادان ژ Supabase نوو بوو!');
+                    if (manualNotify) showToast(`هاوکێشکرن ل گەل Supabase تەمام بوو (${appData.products.length} مەواد)!`);
+                    else if (appData.products.length !== prevCount) showToast('لیستا مەوادان ژ Supabase نوو بوو!');
+                } else if (manualNotify) {
+                    showToast('خشتەیا tbl_items د Supabase دا یا ڤالایە یان چ داتا نەهاتن.', 'warning');
                 }
             } catch (err) {
                 console.error('Supabase Pull Error:', err);
-                if (manualNotify) showToast('په‌یوه‌ندى ب Supabase API سه‌رنه‌گرت!', 'error');
+                if (manualNotify) showToast('پەیوەندی ب Supabase سەرنەگرت (RLS یان تۆڕێ بپشکنە).', 'error');
             }
         }
 
         function startFirebasePolling() {
-            if (postgresSyncTimer) clearInterval(postgresSyncTimer);
-            const baseUrl = getPostgresBaseUrl();
-            if (baseUrl && !baseUrl.includes('YOUR-NEBER-API')) {
-                postgresSyncTimer = setInterval(() => pullFromFirebaseNow(false), 6000);
-            }
+            if (supabaseSyncTimer) clearInterval(supabaseSyncTimer);
+            supabaseSyncTimer = setInterval(() => {
+                if (navigator.onLine) pullFromFirebaseNow(false);
+            }, 8000);
         }
+
+        window.addEventListener('online', () => {
+            updateFirebaseSyncUI();
+            pushProductsToFirebase().then(() => pullFromFirebaseNow(false));
+        });
+
+        window.addEventListener('offline', () => {
+            updateFirebaseSyncUI();
+        });
 
         function handleFibQrUpload(event) {
             const file = event.target.files && event.target.files[0];
@@ -2405,8 +2523,11 @@
             const deletedProd = appData.products.find(p => p.id === id);
             appData.products = appData.products.filter(p => p.id !== id);
             saveData();
-            if (deletedProd && deletedProd.barcode && !getPostgresBaseUrl().includes('YOUR-NEBER-API')) {
-                fetch(`${getPostgresBaseUrl()}/api/products/${encodeURIComponent(deletedProd.barcode)}`, { method: 'DELETE' }).catch(() => {});
+            if (deletedProd && deletedProd.barcode && navigator.onLine) {
+                fetch(`${SUPABASE_REST_ENDPOINT}?item_barcode=eq.${encodeURIComponent(deletedProd.barcode)}`, {
+                    method: 'DELETE',
+                    headers: getSupabaseHeaders()
+                }).catch(() => {});
             }
             renderInventoryTable(); renderPOSProducts(); showToast('كه‌لوپه‌ل هاته‌ ژێبرن.', 'warning');
         }
