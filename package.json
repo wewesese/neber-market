@@ -1,6 +1,7 @@
 {
   "name": "neber-market-api",
   "version": "1.0.0",
+  "description": "Neber Market POS & Inventory API connected to Supabase PostgreSQL",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
