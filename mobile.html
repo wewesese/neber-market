@@ -1,585 +1,811 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>نیبه‌ر ماركێت — سكه‌نه‌رێ مۆبایلێ</title>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-dark: #059669;
-      --danger: #ef4444;
-      --warn: #f59e0b;
-      --border: rgba(255, 255, 255, 0.1);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 40px;
-    }
-
-    header {
-      background: var(--card);
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      font-weight: 800;
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .status-pill {
-      font-size: 0.78rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      white-space: nowrap;
-    }
-
-    .status-pill.offline {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-
-    .container {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-    }
-
-    #reader {
-      width: 100%;
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--card-2);
-      min-height: 240px;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button.secondary {
-      background: #334155;
-    }
-
-    button.warn {
-      background: #d97706;
-    }
-
-    button.danger {
-      background: var(--danger);
-    }
-
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--accent);
-    }
-
-    .product-box {
-      display: none;
-      margin-top: 12px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .product-box.active {
-      display: block;
-    }
-
-    .product-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin: 10px 0 14px;
-    }
-
-    .meta-item {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-
-    .meta-label {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .meta-val {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .edit-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .edit-form .full {
-      grid-column: 1 / -1;
-    }
-
-    .msg {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      color: #6ee7b7;
-      min-height: 20px;
-    }
-
-    .msg.err {
-      color: #fca5a5;
-    }
-
-    .small-note {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>نیبه‌ر ماركێت — ادخالكرن و زانینا بهایا ب موبایلێ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Noto Kufi Arabic', sans-serif; }
+        #qr-reader video { border-radius: 16px !important; object-fit: cover !important; }
+    </style>
 </head>
-<body>
-  <header>
-    <div class="brand">🛒 نیبه‌ر ماركێت — مۆبایل</div>
-    <div id="syncStatus" class="status-pill">چاڤه‌ڕێی هاوكێشكرنێ...</div>
-  </header>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
-  <div class="container">
-    <div class="card">
-      <div id="reader"></div>
-      <div class="controls">
-        <button id="btnStart">ده‌ستپێكرنا كامێرایێ</button>
-        <button id="btnStop" class="secondary">راگرتن</button>
-        <button id="btnTorch" class="warn">فلاش (Torch)</button>
-        <button id="btnRefresh" class="secondary">نووكرنا مه‌وادان</button>
-      </div>
-      <div class="search-row">
-        <input id="manualBarcode" type="text" inputmode="numeric" placeholder="باركۆد یان ناڤێ مه‌وادى بنڤیسه‌..." />
-        <button id="btnSearch">گه‌ڕان</button>
-      </div>
-      <div id="statusMsg" class="msg"></div>
-      <div id="countNote" class="small-note">ژمارا مه‌وادان: 0</div>
-    </div>
+    <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3.5 sticky top-0 z-30">
+        <div class="max-w-lg mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                    <i class="fa-solid fa-barcode text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-base text-white leading-tight">نیبه‌ر ماركێت (موبایل)</h1>
+                    <p class="text-[11px] text-emerald-400 font-bold" id="connection-status-text">ئاماده‌یه‌ بۆ ادخالكرن و زانینا بهایا</p>
+                </div>
+            </div>
 
-    <div id="productCard" class="card product-box">
-      <div class="product-title" id="pName">—</div>
-      <div class="meta-grid">
-        <div class="meta-item">
-          <div class="meta-label">باركۆد</div>
-          <div class="meta-val" id="pBarcode">—</div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="fetchExistingProducts(true)" title="نوى كرنا لیستا مه‌وادان ژ كۆمپیوته‌رى" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-400 border border-slate-700">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+                <button type="button" onclick="toggleConfigDrawer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear text-emerald-400"></i>
+                    <span>گرێدان</span>
+                </button>
+            </div>
         </div>
-        <div class="meta-item">
-          <div class="meta-label">بهایێ فروتنێ</div>
-          <div class="meta-val" id="pPrice">—</div>
+    </header>
+
+    <div id="mobile-toast" class="fixed top-16 left-4 right-4 max-w-lg mx-auto z-50 hidden px-4 py-3 rounded-2xl shadow-2xl font-bold text-xs text-center"></div>
+
+    <main class="flex-1 max-w-lg w-full mx-auto p-4 space-y-4">
+
+        <div id="config-drawer" class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xs font-black text-indigo-300 flex items-center gap-2">
+                    <i class="fa-solid fa-cloud"></i>
+                    <span>لینکێ Firebase بۆ گرێدانا كۆمپیوته‌رى</span>
+                </h2>
+                <span id="cfg-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">پێدڤیه‌ بهێته‌ دانان</span>
+            </div>
+            <input type="url" id="mobile-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com"
+                class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white text-left outline-none focus:border-emerald-500" dir="ltr">
+            <button type="button" onclick="saveMobileFirebaseUrl()"
+                class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition">
+                خه‌زنكرنا لینکێ گرێدانێ و پشكنینا داتایان
+            </button>
         </div>
-        <div class="meta-item">
-          <div class="meta-label">بهایێ كڕینێ</div>
-          <div class="meta-val" id="pCost">—</div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-300 flex items-center gap-2">
+                    <i class="fa-solid fa-camera text-emerald-400"></i>
+                    <span>هه‌لبژارتنا كارێ كامیرێ:</span>
+                </span>
+                <button type="button" id="stop-camera-btn" onclick="stopCameraScanner()" class="hidden px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-[11px] shadow transition">
+                    <i class="fa-solid fa-xmark ml-1"></i> داخستنا كامیرێ
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="btn-cam-price" onclick="startCameraWithMode('price')"
+                    class="py-3.5 px-3 rounded-2xl bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 transition transform active:scale-95 flex flex-col items-center justify-center gap-1.5 text-center">
+                    <div class="flex items-center gap-1.5 text-lg">
+                        <i class="fa-solid fa-camera"></i>
+                        <i class="fa-solid fa-tag text-sm"></i>
+                    </div>
+                    <span>📷 زانینا بهای</span>
+                    <span class="text-[10px] font-bold opacity-85">سكانكرن بۆ نیشاندانا سعرێ</span>
+                </button>
+
+                <button type="button" id="btn-cam-entry" onclick="startCameraWithMode('entry')"
+                    class="py-3.5 px-3 rounded-2xl bg-gradient-to-b from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/20 transition transform active:scale-95 flex flex-col items-center justify-center gap-1.5 text-center">
+                    <div class="flex items-center gap-1.5 text-lg">
+                        <i class="fa-solid fa-camera"></i>
+                        <i class="fa-solid fa-barcode text-sm"></i>
+                    </div>
+                    <span>ادخالكرنا مه‌وادا و باركودا</span>
+                    <span class="text-[10px] font-bold opacity-85">زێده‌كرن بۆ مه‌خزه‌نێ</span>
+                </button>
+            </div>
+
+            <div id="qr-reader-wrapper" class="hidden overflow-hidden rounded-2xl border-2 border-emerald-500/60 bg-black relative">
+                <div id="camera-mode-banner" class="px-3 py-1.5 text-center text-[11px] font-black bg-emerald-600 text-white">
+                    كامیرا چالاكه‌
+                </div>
+                <div id="qr-reader" class="w-full"></div>
+            </div>
+
+            <div id="price-check-result-box" class="hidden rounded-2xl p-4 border-2 transition-all"></div>
         </div>
-        <div class="meta-item">
-          <div class="meta-label">مه‌خزه‌ن (Stock)</div>
-          <div class="meta-val" id="pStock">—</div>
+
+        <form id="mobile-entry-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800 gap-2">
+                <span id="form-mode-title" class="text-xs font-black text-emerald-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-box-open"></i>
+                    <span>فۆرما ادخالكرنا مه‌وادى بۆ مه‌خزه‌نێ</span>
+                </span>
+                <button type="button" id="cancel-edit-btn" onclick="cancelEditMode()" class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-amber-500/40">
+                    به‌ره‌ڤ ادخالكرنێ
+                </button>
+            </div>
+
+            <div id="edit-mode-banner" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/50 text-amber-200 text-xs font-bold">
+                ✏️ دۆخێ تعدیلێ چالاكه‌: هه‌ر گۆهۆڕینه‌كا نرخ و كۆمیێ بكه‌ى، دێ ل سه‌ر وی مه‌وادى ب خۆ جێبه‌جێ بیت.
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">باركۆد (Barcode) *</label>
+                <div class="flex gap-2">
+                    <input type="text" id="m-barcode" required placeholder="باركۆد لێره‌ دیاردبیت یان بنڤیسه‌..."
+                        oninput="lookupExistingProductByBarcode()"
+                        class="flex-1 px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 text-sm font-mono font-bold text-emerald-300 text-left outline-none" dir="ltr">
+                    <button type="button" onclick="lookupExistingProductByBarcode()" title="پشكنینا باركۆدى"
+                        class="px-3.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+
+                <div id="duplicate-alert-box" class="hidden mt-2 p-3 rounded-xl bg-amber-500/20 border-2 border-amber-500 text-amber-200 text-xs space-y-1">
+                    <div class="flex items-center gap-2 font-black text-amber-300">
+                        <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                        <span>ئه‌ڤ مه‌واده‌ به‌رى نوكه‌ یێ هاتیه‌ داخلكرن! (داكو دووباره‌ نه‌بیت)</span>
+                    </div>
+                    <p id="duplicate-product-details" class="text-[11px] text-white font-bold pr-6"></p>
+                </div>
+
+                <p id="new-item-hint" class="hidden text-[11px] text-emerald-400 font-bold mt-1.5">
+                    ✓ مه‌واده‌كێ نوییه‌ و به‌رى نوكه‌ نه‌هاتیه‌ داخلكرن.
+                </p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">ناڤێ كه‌لوپه‌لى *</label>
+                <input type="text" id="m-name" required placeholder="بۆ نموونه‌: شیرێ ته‌زه‌ ١ لیتر"
+                    class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 text-sm font-semibold text-white outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">پۆل (Category) *</label>
+                    <select id="m-category-select" onchange="onCategorySelectChange()"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 text-xs font-bold text-white outline-none">
+                        <option value="خوارن و پێداویستى">خوارن و پێداویستى</option>
+                        <option value="شیره‌مه‌نى">شیره‌مه‌نى</option>
+                        <option value="پاقژكه‌ر">پاقژكه‌ر</option>
+                        <option value="شه‌ربه‌ت و ببستى">شه‌ربه‌ت و ببستى</option>
+                        <option value="ئه‌رزاق">ئه‌رزاق</option>
+                        <option value="ڤه‌خوارن و شه‌ربه‌ت">ڤه‌خوارن و شه‌ربه‌ت</option>
+                        <option value="شریناهى و چپس">شریناهى و چپس</option>
+                        <option value="__custom__">+ پۆله‌كێ نوى بنڤیسه‌...</option>
+                    </select>
+                    <input type="text" id="m-category-custom" placeholder="ناڤێ پۆلێ نوى بنڤیسه‌..."
+                        class="hidden mt-2 w-full px-3 py-2 rounded-xl bg-slate-950 border border-emerald-500 text-xs font-bold text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">یه‌كه‌ (Unit)</label>
+                    <select id="m-unit"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 text-xs font-bold text-white outline-none">
+                        <option value="pcs 1">دانه‌ (pcs 1)</option>
+                        <option value="box 6">كارتۆن ٦ (box 6)</option>
+                        <option value="box 12">كارتۆن ١٢ (box 12)</option>
+                        <option value="box 24">كارتۆن ٢٤ (box 24)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label id="m-stock-label" class="block text-xs font-bold text-emerald-400 mb-1">هه‌ژمارا نوى (Quantity) *</label>
+                    <input type="number" id="m-stock" required min="1" value="12"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-emerald-500/50 text-sm font-mono font-black text-white outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">بهایێ كرینێ (د.ع) *</label>
+                    <input type="number" id="m-cost" required min="0" step="any" placeholder="1000"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono font-bold text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">بهایێ فروتنێ (د.ع) *</label>
+                    <input type="number" id="m-price" required min="0" step="any" placeholder="1500"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono font-bold text-emerald-300 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-indigo-400 mb-1">بهایێ جومله‌ (Wholesale)</label>
+                    <input type="number" id="m-wholesale" min="0" step="any" placeholder="0"
+                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono font-bold text-indigo-300 outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-950/90 border border-slate-800">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">تاریخ الانتاج</label>
+                    <input type="date" id="m-mfg"
+                        class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-extrabold text-red-400 mb-1">تاریخ الانتهاء (ئیختیاری)</label>
+                    <input type="date" id="m-exp"
+                        class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-red-500/50 text-xs text-white outline-none">
+                </div>
+            </div>
+
+            <button type="submit" id="submit-mobile-btn"
+                class="w-full py-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span id="submit-mobile-btn-text">هنارتن بۆ كۆمپیوته‌رى و مه‌خزه‌نێ</span>
+            </button>
+        </form>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs font-black text-slate-300 flex items-center justify-between">
+                <span>دوماهیك مه‌وادێن ب موبایلێ هاتینه‌ هنارتن</span>
+                <span id="sent-count-badge" class="font-mono text-emerald-400">0</span>
+            </h3>
+            <div id="recent-sent-list" class="space-y-2 text-xs">
+                <p class="text-slate-500 text-center py-3">هێشتا چ مه‌واد نه‌هاتینه‌ هنارتن.</p>
+            </div>
         </div>
-      </div>
+    </main>
 
-      <div class="edit-form">
-        <div class="full">
-          <label class="meta-label">ناڤێ مه‌وادى</label>
-          <input id="editName" type="text" />
-        </div>
-        <div>
-          <label class="meta-label">بهایێ فروتنێ</label>
-          <input id="editPrice" type="number" step="any" />
-        </div>
-        <div>
-          <label class="meta-label">بهایێ كڕینێ</label>
-          <input id="editCost" type="number" step="any" />
-        </div>
-        <div>
-          <label class="meta-label">مه‌خزه‌ن (Stock)</label>
-          <input id="editStock" type="number" step="any" />
-        </div>
-        <div>
-          <label class="meta-label">یه‌كه‌ (Unit)</label>
-          <input id="editUnit" type="text" placeholder="دانه‌ / كیلۆ / كارتۆن" />
-        </div>
-        <div class="full controls" style="margin-top: 4px;">
-          <button id="btnSaveProduct">خه‌زنكرنا گوهۆڕینێ (Supabase)</button>
-          <button id="btnClearSelection" class="secondary">پاقژكرن</button>
-        </div>
-      </div>
-    </div>
-  </div>
+    <footer class="text-center py-4 text-[11px] font-mono font-bold text-slate-500" dir="ltr">
+        DESIGNED BY WELAT SELAH
+    </footer>
 
-  <script>
-    const CACHE_KEY = "neber_mobile_products_cache_v1";
-    const API_BASE = ""; // ل سه‌ر هه‌مان دۆمه‌ینێ Vercel/سێرڤه‌رى ب خالى دهێلیت؛ ئه‌گه‌ر جودا بوو لینکێ سێرڤه‌رى بنڤیسه‌
+    <script>
+        const URL_STORAGE_KEY = 'neber_firebase_db_url';
+        let html5QrCode = null;
+        let isCameraRunning = false;
+        let currentCameraMode = 'entry';
+        let formSubmissionMode = 'add'; // 'add' or 'edit'
+        let editingOriginalBarcode = null;
+        let cachedProducts = [];
+        let recentSent = [];
 
-    let products = [];
-    let selectedProduct = null;
-    let html5QrCode = null;
-    let isScanning = false;
-    let torchOn = false;
-    let lastScannedCode = "";
-    let lastScanTime = 0;
+        const DEFAULT_CATEGORIES = [
+            'خوارن و پێداویستى',
+            'شیره‌مه‌نى',
+            'پاقژكه‌ر',
+            'شه‌ربه‌ت و ببستى',
+            'ئه‌رزاق',
+            'ڤه‌خوارن و شه‌ربه‌ت',
+            'شریناهى و چپس'
+        ];
 
-    const elStatus = document.getElementById("syncStatus");
-    const elMsg = document.getElementById("statusMsg");
-    const elCount = document.getElementById("countNote");
-    const elProductCard = document.getElementById("productCard");
+        function formatIQD(num) {
+            return Number(num || 0).toLocaleString('en-US') + ' د.ع';
+        }
 
-    function setMsg(text, isErr = false) {
-      elMsg.textContent = text || "";
-      elMsg.className = isErr ? "msg err" : "msg";
-    }
+        function getTodayOffset(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            return d.toISOString().split('T')[0];
+        }
 
-    function setSyncPill(text, offline = false) {
-      elStatus.textContent = text;
-      elStatus.className = offline ? "status-pill offline" : "status-pill";
-    }
+        function showMobileToast(msg, type = 'success') {
+            const el = document.getElementById('mobile-toast');
+            el.textContent = msg;
+            el.className = `fixed top-16 left-4 right-4 max-w-lg mx-auto z-50 px-4 py-3.5 rounded-2xl shadow-2xl font-bold text-xs text-center ${
+                type === 'error' ? 'bg-red-600 text-white' : type === 'warning' ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white'
+            }`;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 3500);
+        }
 
-    function normalizeProducts(raw) {
-      if (!raw) return [];
-      if (Array.isArray(raw)) return raw;
-      if (Array.isArray(raw.products)) return raw.products;
-      if (raw.data && Array.isArray(raw.data.products)) return raw.data.products;
-      if (raw.data && Array.isArray(raw.data)) return raw.data;
-      if (typeof raw === "object") {
-        return Object.entries(raw).map(([key, val]) => ({
-          id: val?.id || key,
-          ...val
-        }));
-      }
-      return [];
-    }
+        function playBeep(type = 'success') {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                if (type === 'warning') {
+                    osc.frequency.value = 420;
+                    osc.type = 'triangle';
+                } else {
+                    osc.frequency.value = 950;
+                    osc.type = 'sine';
+                }
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.14);
+            } catch (e) {}
+        }
 
-    function saveLocalCache() {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
-          updatedAt: Date.now(),
-          products
-        }));
-      } catch (_) {}
-    }
+        function getBaseUrl() {
+            let u = (localStorage.getItem(URL_STORAGE_KEY) || '').trim();
+            if (u.endsWith('/')) u = u.slice(0, -1);
+            return u;
+        }
 
-    function loadLocalCache() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return normalizeProducts(parsed.products || parsed);
-      } catch (_) {
-        return [];
-      }
-    }
+        function toggleConfigDrawer() {
+            document.getElementById('config-drawer').classList.toggle('hidden');
+        }
 
-    // خوێندنا مه‌وادان ژ Supabase ب ڕێكا /api/products
-    async function loadCatalogFromSupabase() {
-      setSyncPill("ده‌هێته‌ نووكرن...", false);
-      try {
-        const res = await fetch(`${API_BASE}/api/products`, {
-          method: "GET",
-          headers: { "Accept": "application/json" },
-          cache: "no-store"
+        async function saveMobileFirebaseUrl() {
+            const val = (document.getElementById('mobile-firebase-url').value || '').trim();
+            if (!val.startsWith('https://')) {
+                showMobileToast('لینکێ Firebase دڤێت ب https:// ده‌ستپێبكه‌ت!', 'error');
+                return;
+            }
+            localStorage.setItem(URL_STORAGE_KEY, val);
+            updateConnectionState();
+            await fetchExistingProducts(true);
+            document.getElementById('config-drawer').classList.add('hidden');
+        }
+
+        function updateConnectionState() {
+            const u = getBaseUrl();
+            const inp = document.getElementById('mobile-firebase-url');
+            const badge = document.getElementById('cfg-badge');
+            const statusText = document.getElementById('connection-status-text');
+            if (u) {
+                inp.value = u;
+                badge.textContent = 'گرێدایه‌ ✅';
+                badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+                statusText.textContent = 'گرێدایه‌ ب كۆمپیوته‌رى ڤه‌ ●';
+                document.getElementById('config-drawer').classList.add('hidden');
+            }
+        }
+
+        function rebuildCategorySelect(selectedVal = null) {
+            const select = document.getElementById('m-category-select');
+            const currentVal = selectedVal || select.value;
+
+            const pcCategories = cachedProducts
+                .map(p => (p.category || '').trim())
+                .filter(Boolean);
+
+            const merged = [...new Set([...DEFAULT_CATEGORIES, ...pcCategories])];
+
+            select.innerHTML = merged.map(cat =>
+                `<option value="${cat}">${cat}</option>`
+            ).join('') + `<option value="__custom__">+ پۆله‌كێ نوى بنڤیسه‌...</option>`;
+
+            if (currentVal && merged.includes(currentVal)) {
+                select.value = currentVal;
+                document.getElementById('m-category-custom').classList.add('hidden');
+            } else if (currentVal && currentVal !== '__custom__') {
+                const opt = document.createElement('option');
+                opt.value = currentVal;
+                opt.textContent = currentVal;
+                select.insertBefore(opt, select.lastElementChild);
+                select.value = currentVal;
+                document.getElementById('m-category-custom').classList.add('hidden');
+            }
+        }
+
+        function onCategorySelectChange() {
+            const select = document.getElementById('m-category-select');
+            const customInp = document.getElementById('m-category-custom');
+            if (select.value === '__custom__') {
+                customInp.classList.remove('hidden');
+                customInp.required = true;
+                customInp.focus();
+            } else {
+                customInp.classList.add('hidden');
+                customInp.required = false;
+            }
+        }
+
+        function getSelectedCategoryValue() {
+            const select = document.getElementById('m-category-select');
+            if (select.value === '__custom__') {
+                return (document.getElementById('m-category-custom').value || '').trim() || 'خوارن و پێداویستى';
+            }
+            return select.value;
+        }
+
+        async function fetchExistingProducts(notify = false) {
+            const u = getBaseUrl();
+            if (!u) return;
+            try {
+                const res = await fetch(`${u}/neber_market/products.json`);
+                const data = await res.json();
+                if (Array.isArray(data)) cachedProducts = data;
+                else if (data && typeof data === 'object') cachedProducts = Object.values(data);
+                rebuildCategorySelect();
+                if (notify) {
+                    showMobileToast(`لیستا مه‌واد و پۆلان ژ كۆمپیوته‌رى هاته‌ نوى كرن (${cachedProducts.length} مه‌واد)`);
+                }
+            } catch (e) {
+                console.error(e);
+                if (notify) showMobileToast('نه‌شیا داتایان ژ كۆمپیوته‌رى وه‌ربگریت!', 'error');
+            }
+        }
+
+        function findProductByBarcode(code) {
+            const clean = String(code || '').trim();
+            if (!clean) return null;
+            return cachedProducts.find(p => String(p.barcode).trim() === clean)
+                || recentSent.find(p => String(p.barcode).trim() === clean)
+                || null;
+        }
+
+        function startEditProductByBarcode(code) {
+            const found = findProductByBarcode(code);
+            if (!found) {
+                showMobileToast('ئه‌ڤ مه‌واده‌ نه‌هاته‌ دیتن بۆ تعدیلێ!', 'error');
+                return;
+            }
+
+            formSubmissionMode = 'edit';
+            editingOriginalBarcode = String(found.barcode).trim();
+
+            document.getElementById('form-mode-title').innerHTML = `<i class="fa-solid fa-pen-to-square"></i><span>تعدیلكرنا مه‌وادى (Edit)</span>`;
+            document.getElementById('form-mode-title').className = 'text-xs font-black text-amber-400 flex items-center gap-1.5';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('edit-mode-banner').classList.remove('hidden');
+
+            const stockInput = document.getElementById('m-stock');
+            stockInput.min = '0';
+            stockInput.value = Number(found.stock || 0);
+            document.getElementById('m-stock-label').textContent = 'كۆما ڕاسته‌قینه‌ ل مه‌خزه‌نێ (Stock) *';
+            document.getElementById('m-stock-label').className = 'block text-xs font-bold text-amber-400 mb-1';
+
+            document.getElementById('m-barcode').value = found.barcode || '';
+            document.getElementById('m-name').value = found.name || '';
+            if (found.category) rebuildCategorySelect(found.category);
+            if (found.unit) document.getElementById('m-unit').value = found.unit;
+            document.getElementById('m-cost').value = found.costPrice ?? '';
+            document.getElementById('m-price').value = found.sellPrice ?? '';
+            document.getElementById('m-wholesale').value = found.wholesalePrice ?? '';
+            if (found.mfgDate) document.getElementById('m-mfg').value = found.mfgDate;
+            if (found.expDate) document.getElementById('m-exp').value = found.expDate;
+
+            document.getElementById('duplicate-alert-box').classList.add('hidden');
+            document.getElementById('new-item-hint').classList.add('hidden');
+
+            const submitBtn = document.getElementById('submit-mobile-btn');
+            submitBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/20 transition flex items-center justify-center gap-2';
+            document.getElementById('submit-mobile-btn-text').textContent = 'خه‌زنكرنا تعدیلێ و هنارتن بۆ كۆمپیوته‌رى';
+
+            document.getElementById('mobile-entry-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showMobileToast(`دۆخێ تعدیلێ بۆ (${found.name}) ڤه‌بوو`);
+        }
+
+        function cancelEditMode() {
+            formSubmissionMode = 'add';
+            editingOriginalBarcode = null;
+
+            document.getElementById('form-mode-title').innerHTML = `<i class="fa-solid fa-box-open"></i><span>فۆرما ادخالكرنا مه‌وادى بۆ مه‌خزه‌نێ</span>`;
+            document.getElementById('form-mode-title').className = 'text-xs font-black text-emerald-400 flex items-center gap-1.5';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('edit-mode-banner').classList.add('hidden');
+
+            const stockInput = document.getElementById('m-stock');
+            stockInput.min = '1';
+            stockInput.value = '12';
+            document.getElementById('m-stock-label').textContent = 'هه‌ژمارا نوى (Quantity) *';
+            document.getElementById('m-stock-label').className = 'block text-xs font-bold text-emerald-400 mb-1';
+
+            document.getElementById('m-barcode').value = '';
+            document.getElementById('m-name').value = '';
+            document.getElementById('m-cost').value = '';
+            document.getElementById('m-price').value = '';
+            document.getElementById('m-wholesale').value = '';
+            document.getElementById('m-unit').value = 'pcs 1';
+            document.getElementById('duplicate-alert-box').classList.add('hidden');
+            document.getElementById('new-item-hint').classList.add('hidden');
+
+            const submitBtn = document.getElementById('submit-mobile-btn');
+            submitBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-600/20 transition flex items-center justify-center gap-2';
+            document.getElementById('submit-mobile-btn-text').textContent = 'هنارتن بۆ كۆمپیوته‌رى و مه‌خزه‌نێ';
+        }
+
+        function showPriceCheckResult(code) {
+            const box = document.getElementById('price-check-result-box');
+            const found = findProductByBarcode(code);
+            box.classList.remove('hidden');
+
+            if (found) {
+                playBeep('success');
+                box.className = 'rounded-2xl p-4 border-2 border-emerald-500 bg-emerald-950/50 space-y-2.5';
+                box.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold text-emerald-400">✓ مه‌واد د سیسته‌مى دا هه‌یه‌</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-mono text-slate-400">${found.barcode}</span>
+                            <button type="button" onclick="startEditProductByBarcode('${String(found.barcode).replace(/'/g, "\\'")}')"
+                                class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shadow transition flex items-center gap-1">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>Edit</span>
+                            </button>
+                        </div>
+                    </div>
+                    <h4 class="text-base font-black text-white">${found.name}</h4>
+                    <div class="flex items-center justify-between pt-2 border-t border-emerald-500/30">
+                        <span class="text-xs font-bold text-slate-300">بهایێ فروتنێ (سعر):</span>
+                        <span class="text-2xl font-black font-mono text-emerald-400">${formatIQD(found.sellPrice)}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>پۆل: ${found.category || '-'}</span>
+                        <span>مه‌خزه‌ن: ${found.stock || 0} دانه‌ (${found.unit || 'pcs 1'})</span>
+                    </div>
+                `;
+            } else {
+                playBeep('warning');
+                box.className = 'rounded-2xl p-4 border-2 border-red-500 bg-red-950/50 space-y-1.5 text-center';
+                box.innerHTML = `
+                    <i class="fa-solid fa-circle-xmark text-3xl text-red-400"></i>
+                    <h4 class="text-sm font-black text-red-300">ئه‌ڤ مه‌واده‌ نه‌یێ داخلكری یه‌!</h4>
+                    <p class="text-[11px] font-mono text-slate-300">باركۆد: ${code}</p>
+                    <p class="text-[11px] text-slate-400">بۆ زێده‌كرنێ كلیك ل سه‌ر دوگما (ادخالكرنا مه‌وادا و باركودا) بكه‌.</p>
+                `;
+            }
+        }
+
+        function lookupExistingProductByBarcode() {
+            const code = document.getElementById('m-barcode').value.trim();
+            const dupBox = document.getElementById('duplicate-alert-box');
+            const dupDetails = document.getElementById('duplicate-product-details');
+            const newHint = document.getElementById('new-item-hint');
+
+            if (!code) {
+                dupBox.classList.add('hidden');
+                newHint.classList.add('hidden');
+                return;
+            }
+
+            if (formSubmissionMode === 'edit') {
+                dupBox.classList.add('hidden');
+                newHint.classList.add('hidden');
+                return;
+            }
+
+            const found = findProductByBarcode(code);
+            if (found) {
+                playBeep('warning');
+                dupBox.classList.remove('hidden');
+                newHint.classList.add('hidden');
+                dupDetails.textContent = `ناڤ: ${found.name} | بهایێ فروتنێ: ${formatIQD(found.sellPrice)} | هه‌ژمارا ل مه‌خزه‌نێ: ${found.stock} دانه‌`;
+
+                document.getElementById('m-name').value = found.name || '';
+                if (found.category) rebuildCategorySelect(found.category);
+                if (found.unit) document.getElementById('m-unit').value = found.unit;
+                document.getElementById('m-cost').value = found.costPrice || '';
+                document.getElementById('m-price').value = found.sellPrice || '';
+                document.getElementById('m-wholesale').value = found.wholesalePrice || '';
+                if (found.mfgDate) document.getElementById('m-mfg').value = found.mfgDate;
+                if (found.expDate) document.getElementById('m-exp').value = found.expDate;
+
+                showMobileToast('ئاگه‌هدارى: ئه‌ڤ مه‌واده‌ به‌رى نوكه‌ یێ هاتیه‌ داخلكرن!', 'warning');
+            } else {
+                dupBox.classList.add('hidden');
+                newHint.classList.remove('hidden');
+            }
+        }
+
+        async function getUltraWideCameraId() {
+            try {
+                const devices = await Html5Qrcode.getCameras();
+                if (!devices || devices.length === 0) return null;
+
+                const backCams = devices.filter(c => {
+                    const lbl = (c.label || '').toLowerCase();
+                    return !lbl.includes('front') && !lbl.includes('پێش') && !lbl.includes('أمامية') && !lbl.includes('truedepth');
+                });
+                const pool = backCams.length > 0 ? backCams : devices;
+
+                const ultra = pool.find(c => {
+                    const lbl = (c.label || '').toLowerCase();
+                    return lbl.includes('ultra wide') || lbl.includes('ultrawide') || lbl.includes('0.5') || lbl.includes('فائقة الاتساع');
+                });
+                if (ultra) return ultra.id;
+
+                const nonTele = pool.find(c => {
+                    const lbl = (c.label || '').toLowerCase();
+                    return !lbl.includes('telephoto') && !lbl.includes('dual') && !lbl.includes('triple') && lbl.includes('wide') && lbl !== 'back camera';
+                });
+                return (nonTele || pool[pool.length - 1]).id;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function stopCameraScanner() {
+            const wrapper = document.getElementById('qr-reader-wrapper');
+            const stopBtn = document.getElementById('stop-camera-btn');
+            if (isCameraRunning && html5QrCode) {
+                try { await html5QrCode.stop(); } catch (e) {}
+            }
+            isCameraRunning = false;
+            wrapper.classList.add('hidden');
+            stopBtn.classList.add('hidden');
+        }
+
+        async function startCameraWithMode(mode) {
+            currentCameraMode = mode;
+            const wrapper = document.getElementById('qr-reader-wrapper');
+            const stopBtn = document.getElementById('stop-camera-btn');
+            const banner = document.getElementById('camera-mode-banner');
+
+            fetchExistingProducts(false);
+
+            if (isCameraRunning && html5QrCode) {
+                await stopCameraScanner();
+            }
+
+            wrapper.classList.remove('hidden');
+            stopBtn.classList.remove('hidden');
+
+            if (mode === 'price') {
+                banner.textContent = '📷 دۆخێ زانینا بهای (0.5x): به‌رێ كامیرێ بده‌ باركۆدێ مه‌وادى';
+                banner.className = 'px-3 py-1.5 text-center text-[11px] font-black bg-amber-500 text-slate-950';
+                wrapper.className = 'overflow-hidden rounded-2xl border-2 border-amber-500 bg-black relative';
+            } else {
+                banner.textContent = '📦 دۆخێ ادخالكرنا مه‌وادا (0.5x): باركۆدى سكان بكه‌';
+                banner.className = 'px-3 py-1.5 text-center text-[11px] font-black bg-emerald-600 text-white';
+                wrapper.className = 'overflow-hidden rounded-2xl border-2 border-emerald-500 bg-black relative';
+                document.getElementById('price-check-result-box').classList.add('hidden');
+            }
+
+            html5QrCode = new Html5Qrcode("qr-reader", {
+                formatsToSupport: [
+                    Html5QrcodeSupportedFormats.EAN_13,
+                    Html5QrcodeSupportedFormats.EAN_8,
+                    Html5QrcodeSupportedFormats.CODE_128,
+                    Html5QrcodeSupportedFormats.CODE_39,
+                    Html5QrcodeSupportedFormats.UPC_A,
+                    Html5QrcodeSupportedFormats.UPC_E,
+                    Html5QrcodeSupportedFormats.QR_CODE
+                ],
+                verbose: false
+            });
+
+            const scanConfig = {
+                fps: 15,
+                qrbox: { width: 280, height: 150 },
+                aspectRatio: 1.777778,
+                disableFlip: false
+            };
+
+            const onScanSuccess = async (decodedText) => {
+                const code = decodedText.trim();
+                await stopCameraScanner();
+
+                if (currentCameraMode === 'price') {
+                    showPriceCheckResult(code);
+                } else {
+                    document.getElementById('m-barcode').value = code;
+                    lookupExistingProductByBarcode();
+                }
+            };
+
+            try {
+                let ultraId = await getUltraWideCameraId();
+                const initialTarget = ultraId ? { deviceId: { exact: ultraId } } : { facingMode: "environment" };
+
+                try {
+                    await html5QrCode.start(initialTarget, scanConfig, onScanSuccess, () => {});
+                } catch (deviceErr) {
+                    await html5QrCode.start({ facingMode: "environment" }, scanConfig, onScanSuccess, () => {});
+                }
+
+                if (!ultraId) {
+                    ultraId = await getUltraWideCameraId();
+                    const currentTrack = document.querySelector('#qr-reader video')?.srcObject?.getVideoTracks()?.[0];
+                    const currentDeviceId = currentTrack?.getSettings?.()?.deviceId;
+                    if (ultraId && currentDeviceId && ultraId !== currentDeviceId) {
+                        await html5QrCode.stop();
+                        await html5QrCode.start({ deviceId: { exact: ultraId } }, scanConfig, onScanSuccess, () => {});
+                    }
+                }
+
+                try {
+                    const videoEl = document.querySelector('#qr-reader video');
+                    if (videoEl && videoEl.srcObject) {
+                        const track = videoEl.srcObject.getVideoTracks()[0];
+                        if (track && track.getCapabilities) {
+                            const caps = track.getCapabilities();
+                            if (caps.focusMode && caps.focusMode.includes('continuous') && track.applyConstraints) {
+                                await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+                            }
+                        }
+                    }
+                } catch (capErr) {}
+
+                isCameraRunning = true;
+            } catch (err) {
+                wrapper.classList.add('hidden');
+                stopBtn.classList.add('hidden');
+                showMobileToast('كامیرا نه‌هاته‌ ڤه‌كرن! ده‌ستووریا كامیرێ بده‌ یان ب HTTPS ڤه‌كه‌.', 'error');
+            }
+        }
+
+        document.getElementById('mobile-entry-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const baseUrl = getBaseUrl();
+            if (!baseUrl) {
+                document.getElementById('config-drawer').classList.remove('hidden');
+                showMobileToast('ئێكه‌مجار لینکێ Firebase ل سه‌رێ په‌ڕه‌ى بنڤیسه‌!', 'error');
+                return;
+            }
+
+            const isEdit = formSubmissionMode === 'edit';
+            const payload = {
+                action: isEdit ? 'edit' : 'add',
+                mode: isEdit ? 'edit' : 'add',
+                originalBarcode: isEdit ? editingOriginalBarcode : null,
+                barcode: document.getElementById('m-barcode').value.trim(),
+                name: document.getElementById('m-name').value.trim(),
+                category: getSelectedCategoryValue(),
+                unit: document.getElementById('m-unit').value || 'pcs 1',
+                stock: Number(document.getElementById('m-stock').value),
+                costPrice: Number(document.getElementById('m-cost').value),
+                sellPrice: Number(document.getElementById('m-price').value),
+                wholesalePrice: Number(document.getElementById('m-wholesale').value) || 0,
+                mfgDate: document.getElementById('m-mfg').value || '',
+                expDate: document.getElementById('m-exp').value || '',
+                sentAt: new Date().toLocaleTimeString('en-GB')
+            };
+
+            const btn = document.getElementById('submit-mobile-btn');
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${baseUrl}/neber_market/mobile_queue.json`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Network error');
+
+                playBeep('success');
+                showMobileToast(
+                    isEdit
+                        ? `تعدیلا (${payload.name}) ب سه‌ركه‌فتیانه‌ بۆ كۆمپیوته‌رى هاته‌ هنارتن!`
+                        : `(${payload.name}) ب سه‌ركه‌فتیانه‌ بۆ كۆمپیوته‌رى هاته‌ هنارتن!`
+                );
+
+                recentSent.unshift(payload);
+                const lookupCode = isEdit ? (editingOriginalBarcode || payload.barcode) : payload.barcode;
+                const existingIdx = cachedProducts.findIndex(p => String(p.barcode).trim() === String(lookupCode).trim());
+
+                if (existingIdx !== -1) {
+                    cachedProducts[existingIdx].stock = isEdit
+                        ? payload.stock
+                        : Number(cachedProducts[existingIdx].stock || 0) + payload.stock;
+                    cachedProducts[existingIdx].barcode = payload.barcode;
+                    cachedProducts[existingIdx].sellPrice = payload.sellPrice;
+                    cachedProducts[existingIdx].costPrice = payload.costPrice;
+                    cachedProducts[existingIdx].wholesalePrice = payload.wholesalePrice;
+                    cachedProducts[existingIdx].unit = payload.unit;
+                    cachedProducts[existingIdx].name = payload.name;
+                    cachedProducts[existingIdx].category = payload.category;
+                    cachedProducts[existingIdx].mfgDate = payload.mfgDate;
+                    cachedProducts[existingIdx].expDate = payload.expDate;
+                } else {
+                    cachedProducts.unshift(payload);
+                }
+
+                rebuildCategorySelect(payload.category);
+                renderRecentSent();
+
+                if (!document.getElementById('price-check-result-box').classList.contains('hidden')) {
+                    showPriceCheckResult(payload.barcode);
+                }
+
+                cancelEditMode();
+            } catch (err) {
+                showMobileToast('هنارتن سه‌رنه‌گرت! ئینته‌رنێت و لینکێ Firebase بپشكنه‌.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
         });
 
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+        function renderRecentSent() {
+            document.getElementById('sent-count-badge').textContent = recentSent.length;
+            const list = document.getElementById('recent-sent-list');
+            list.innerHTML = recentSent.map(item => {
+                const isEditItem = item.action === 'edit' || item.mode === 'edit';
+                const badgeClass = isEditItem
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : 'bg-emerald-500/20 text-emerald-300';
+                const badgeText = isEditItem ? `=${item.stock}` : `+${item.stock}`;
+                return `
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                        <div>
+                            <p class="font-bold text-white">${item.name} ${isEditItem ? '<span class="text-[10px] text-amber-400 font-black">(تعدیل)</span>' : ''}</p>
+                            <p class="text-[11px] font-mono text-slate-400">${item.barcode} • ${item.category} • ${item.unit || 'pcs 1'} • سعر: ${formatIQD(item.sellPrice)}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg ${badgeClass} font-mono font-black">${badgeText}</span>
+                    </div>
+                `;
+            }).join('');
         }
 
-        const data = await res.json();
-        const list = normalizeProducts(data);
-        products = list;
-        saveLocalCache();
-        elCount.textContent = `ژمارا مه‌وادان: ${products.length} (Supabase)`;
-        setSyncPill("هاوكێشكرى (Supabase)", false);
-        setMsg("مه‌واد ب سه‌ركه‌فتى ژ Supabase هاتنه‌ وه‌رگرتن.");
-      } catch (err) {
-        const cached = loadLocalCache();
-        if (cached.length > 0) {
-          products = cached;
-          elCount.textContent = `ژمارا مه‌وادان: ${products.length} (Cache)`;
-          setSyncPill("ئۆفلاین / Cache", true);
-          setMsg("په‌یوه‌ندى ب سێرڤه‌رى چێنه‌بوو؛ داتایێن خه‌زنكرى یێن مۆبایلێ هاتنه‌ بكارئینان.", true);
-        } else {
-          setSyncPill("خه‌له‌تى د په‌یوه‌ندیێ دا", true);
-          setMsg(`نه‌شیا مه‌وادان ژ /api/products بخوینیت: ${err.message}`, true);
-        }
-      }
-    }
-
-    // ناردن و خه‌زنكرنا گوهۆڕینا مه‌وادى بۆ Supabase
-    async function pushProductToSupabase(updatedItem) {
-      // هه‌ول ددات ئه‌گه‌ر /api/products/sync هه‌بیت بكاربینیت، یان /api/products
-      const endpoints = [
-        { url: `${API_BASE}/api/products/sync`, method: "POST", body: { products } },
-        { url: `${API_BASE}/api/products`, method: "PUT", body: updatedItem },
-        { url: `${API_BASE}/api/products`, method: "POST", body: updatedItem }
-      ];
-
-      let lastErr = null;
-      for (const ep of endpoints) {
-        try {
-          const res = await fetch(ep.url, {
-            method: ep.method,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(ep.body)
-          });
-          if (res.ok) {
-            return true;
-          }
-          lastErr = new Error(`${ep.method} ${ep.url} -> HTTP ${res.status}`);
-        } catch (e) {
-          lastErr = e;
-        }
-      }
-      throw lastErr || new Error("خه‌زنكرن سه‌رنه‌كه‌فت");
-    }
-
-    function renderProductDetails(item) {
-      selectedProduct = item;
-      if (!item) {
-        elProductCard.classList.remove("active");
-        return;
-      }
-
-      elProductCard.classList.add("active");
-      document.getElementById("pName").textContent = item.name || item.title || "بێ ناڤ";
-      document.getElementById("pBarcode").textContent = item.barcode || item.code || "—";
-      document.getElementById("pPrice").textContent = item.price ?? item.sellPrice ?? "—";
-      document.getElementById("pCost").textContent = item.cost ?? item.buyPrice ?? "—";
-      document.getElementById("pStock").textContent = item.stock ?? item.qty ?? item.quantity ?? 0;
-
-      document.getElementById("editName").value = item.name || item.title || "";
-      document.getElementById("editPrice").value = item.price ?? item.sellPrice ?? "";
-      document.getElementById("editCost").value = item.cost ?? item.buyPrice ?? "";
-      document.getElementById("editStock").value = item.stock ?? item.qty ?? item.quantity ?? 0;
-      document.getElementById("editUnit").value = item.unit || "";
-    }
-
-    function findProduct(query) {
-      const q = String(query || "").trim().toLowerCase();
-      if (!q) return null;
-
-      return (
-        products.find((p) => String(p.barcode || p.code || "").trim().toLowerCase() === q) ||
-        products.find((p) => String(p.name || p.title || "").trim().toLowerCase().includes(q)) ||
-        null
-      );
-    }
-
-    function handleFoundCode(code) {
-      const clean = String(code || "").trim();
-      const now = Date.now();
-      if (!clean) return;
-      if (clean === lastScannedCode && now - lastScanTime < 1500) return;
-
-      lastScannedCode = clean;
-      lastScanTime = now;
-
-      document.getElementById("manualBarcode").value = clean;
-      const found = findProduct(clean);
-
-      if (found) {
-        renderProductDetails(found);
-        setMsg(`مه‌واد هاته‌ دیتن: ${found.name || clean}`);
-      } else {
-        renderProductDetails(null);
-        setMsg(`باركۆدێ (${clean}) د لیستا مه‌وادان دا نه‌هاته‌ دیتن.`, true);
-      }
-    }
-
-    async function startScanner() {
-      if (isScanning) return;
-      try {
-        if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode("reader");
-        }
-        await html5QrCode.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 250, height: 150 } },
-          (decodedText) => handleFoundCode(decodedText),
-          () => {}
-        );
-        isScanning = true;
-        setMsg("كامێرا یا چالاكه‌؛ باركۆدى بگره‌ به‌رامبه‌ر كامێرایێ.");
-      } catch (err) {
-        setMsg(`نه‌شیا كامێرایێ ڤه‌كه‌ت: ${err.message || err}`, true);
-      }
-    }
-
-    async function stopScanner() {
-      if (!html5QrCode || !isScanning) return;
-      try {
-        await html5QrCode.stop();
-        isScanning = false;
-        torchOn = false;
-        setMsg("كامێرا هاته‌ راگرتن.");
-      } catch (_) {}
-    }
-
-    async function toggleTorch() {
-      if (!html5QrCode || !isScanning) {
-        setMsg("ئێكه‌م جار كامێرایێ ده‌ست پێ بكه‌.", true);
-        return;
-      }
-      try {
-        torchOn = !torchOn;
-        await html5QrCode.applyVideoConstraints({
-          advanced: [{ torch: torchOn }]
-        });
-        setMsg(torchOn ? "فلاش هاته‌ ڤه‌كرن." : "فلاش هاته‌ گرتن.");
-      } catch (_) {
-        setMsg("مۆبایل یان وێبگه‌ڕ پشته‌ڤانیا فلاشى د كامێرایێ دا ناكه‌ت.", true);
-      }
-    }
-
-    document.getElementById("btnStart").addEventListener("click", startScanner);
-    document.getElementById("btnStop").addEventListener("click", stopScanner);
-    document.getElementById("btnTorch").addEventListener("click", toggleTorch);
-    document.getElementById("btnRefresh").addEventListener("click", loadCatalogFromSupabase);
-
-    document.getElementById("btnSearch").addEventListener("click", () => {
-      const val = document.getElementById("manualBarcode").value;
-      handleFoundCode(val);
-    });
-
-    document.getElementById("manualBarcode").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        handleFoundCode(e.target.value);
-      }
-    });
-
-    document.getElementById("btnSaveProduct").addEventListener("click", async () => {
-      if (!selectedProduct) return;
-
-      const updated = {
-        ...selectedProduct,
-        name: document.getElementById("editName").value.trim(),
-        price: Number(document.getElementById("editPrice").value) || 0,
-        cost: Number(document.getElementById("editCost").value) || 0,
-        stock: Number(document.getElementById("editStock").value) || 0,
-        unit: document.getElementById("editUnit").value.trim(),
-        updatedAt: new Date().toISOString()
-      };
-
-      const idx = products.findIndex(
-        (p) =>
-          (selectedProduct.id && p.id === selectedProduct.id) ||
-          (selectedProduct.barcode && p.barcode === selectedProduct.barcode)
-      );
-
-      if (idx >= 0) {
-        products[idx] = updated;
-      } else {
-        products.push(updated);
-      }
-
-      saveLocalCache();
-      renderProductDetails(updated);
-
-      try {
-        setMsg("ده‌هێته‌ خه‌زنكرن د Supabase دا...");
-        await pushProductToSupabase(updated);
-        setMsg("گوهۆڕین ب سه‌ركه‌فتى د Supabase دا هاته‌ خه‌زنكرن!");
-      } catch (err) {
-        setMsg(`ل مۆبایلێ هاته‌ خه‌زنكرن، به‌لێ د Supabase دا نه‌هاته‌ ناردن: ${err.message}`, true);
-      }
-    });
-
-    document.getElementById("btnClearSelection").addEventListener("click", () => {
-      renderProductDetails(null);
-      document.getElementById("manualBarcode").value = "";
-      setMsg("");
-    });
-
-    // ده‌ستپێكرن
-    loadCatalogFromSupabase();
-  </script>
+        document.getElementById('m-mfg').value = getTodayOffset(0);
+        rebuildCategorySelect();
+        updateConnectionState();
+        fetchExistingProducts();
+    </script>
 </body>
 </html>
